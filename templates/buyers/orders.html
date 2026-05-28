@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>My Orders</h2>
+
+{% if orders %}
+    {% for order in orders %}
+    <div style="background: #fff; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <!-- Order Header (Amazon-style) -->
+        <div style="background-color: #f3f3f3; border-radius: 8px 8px 0 0; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); margin: -1.5rem -1.5rem 1.5rem -1.5rem;">
+            <div style="display: flex; gap: 2rem;">
+                <div>
+                    <span style="font-size: 0.85rem; color: #555; text-transform: uppercase;">Order Placed</span><br>
+                    <strong>{{ order.created_at.strftime('%Y-%m-%d') if order.created_at else 'N/A' }}</strong>
+                </div>
+                <div>
+                    <span style="font-size: 0.85rem; color: #555; text-transform: uppercase;">Total</span><br>
+                    <strong>${{ "%.2f"|format(order.total_amount) }}</strong>
+                </div>
+                <div>
+                    <span style="font-size: 0.85rem; color: #555; text-transform: uppercase;">Payment Method</span><br>
+                    <strong style="color: {% if order.payment_method == 'Cash on Delivery' %}#f39c12{% else %}#2ecc71{% endif %};">
+                        {{ order.payment_method|default('Razorpay') }}
+                        {% if order.payment_method != 'Cash on Delivery' %} (Paid){% endif %}
+                    </strong>
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 0.85rem; color: #555; text-transform: uppercase;">Order ID</span><br>
+                <strong>{{ order._id }}</strong>
+                <div style="font-size: 0.75rem; color: #777; margin-top: 0.2rem;">
+                    Ref: {{ order.transaction_hash|default('N/A') }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Items and Tracking Timeline -->
+        <div>
+            {% for item in order['items'] %}
+            <div style="display: flex; border-bottom: 1px solid #eee; padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+                <div style="flex: 1; padding-right: 2rem;">
+                    <h4 style="margin-bottom: 0.5rem; color: var(--primary);">{{ item.title }}</h4>
+                    <p style="margin-bottom: 0.5rem;"><strong>${{ "%.2f"|format(item.price) }}</strong> &nbsp;|&nbsp; Qty: {{ item.qty }}</p>
+                    
+                    <!-- Tracking Timeline -->
+                    <div style="margin-top: 1.5rem; background: #fafafa; padding: 1rem; border-radius: 6px; border: 1px solid #eee;">
+                        <h5 style="margin-bottom: 1rem; color: #333;">Delivery Tracking</h5>
+                        <div style="display: flex; align-items: flex-start; justify-content: space-between; position: relative;">
+                            
+                            <!-- Connecting Line -->
+                            <div style="position: absolute; top: 10px; left: 5%; width: 90%; height: 4px; background: #ddd; z-index: 1;"></div>
+                            
+                            {% set steps = ['Processing', 'Shipped', 'Out for Delivery', 'Delivered'] %}
+                            {% set current_idx = steps.index(item.status) if item.status in steps else 0 %}
+                            
+                            {% for step in steps %}
+                                {% set step_idx = loop.index0 %}
+                                {% set is_completed = step_idx <= current_idx %}
+                                {% set is_current = step_idx == current_idx %}
+                                
+                                <div style="text-align: center; position: relative; z-index: 2; width: 25%;">
+                                    <div style="width: 24px; height: 24px; border-radius: 50%; background-color: {% if is_completed %}#2ecc71{% else %}#ddd{% endif %}; color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; margin-bottom: 0.5rem; box-shadow: 0 0 0 3px #fafafa;">
+                                        {% if is_completed %}✓{% endif %}
+                                    </div>
+                                    <div style="font-size: 0.85rem; font-weight: {% if is_current %}bold{% else %}normal{% endif %}; color: {% if is_completed %}#333{% else %}#999{% endif %};">
+                                        {{ step }}
+                                    </div>
+                                    
+                                    {% if item.status_history %}
+                                        {% for hist in item.status_history %}
+                                            {% if hist.status == step %}
+                                                <div style="font-size: 0.7rem; color: #777; margin-top: 0.2rem;">
+                                                    {{ hist.timestamp.strftime('%b %d, %H:%M') if hist.timestamp else '' }}
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% elif step == 'Processing' %}
+                                        <div style="font-size: 0.7rem; color: #777; margin-top: 0.2rem;">
+                                            {{ order.created_at.strftime('%b %d, %H:%M') if order.created_at else '' }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<p>You have no orders yet.</p>
+{% endif %}
+{% endblock %}

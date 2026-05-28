@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Vendor E-Commerce</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('buyer.index') }}" class="nav-brand">MultiVendor</a>
+        
+        <div class="nav-search">
+            <form action="{{ url_for('buyer.index') }}" method="GET">
+                <input type="text" name="q" placeholder="Search products..." value="{{ request.args.get('q', '') }}">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="nav-links">
+            {% if session.get('user_id') %}
+                {% if session.get('role') == 'buyer' %}
+                    <a href="{{ url_for('buyer.cart') }}">Cart ({{ session.get('cart', {}) | length }})</a>
+                    <a href="{{ url_for('buyer.orders_history') }}">My Orders</a>
+                {% elif session.get('role') == 'seller' %}
+                    <a href="{{ url_for('seller.dashboard') }}">Dashboard</a>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}">Logout ({{ session.get('name') }})</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.register') }}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="alerts">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+        
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- AI Chatbot Widget -->
+    <div id="chatbot-widget">
+        <div class="chat-header" id="chat-header">
+            <span>Customer Support Bot</span>
+            <span>^</span>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="chat-msg bot">Hi! I'm your AI assistant. How can I help you today?</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chat-input-field" placeholder="Type a message...">
+            <button id="chat-send-btn">Send</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

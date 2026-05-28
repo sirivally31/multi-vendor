@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Seller Dashboard</h2>
+    <a href="{{ url_for('seller.add_product') }}" class="btn btn-success">+ Add New Product</a>
+</div>
+
+<h3>My Products</h3>
+{% if products %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th>Title</th>
+            <th>Price</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for product in products %}
+        <tr>
+            <td><img src="{{ product.image_url }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;"></td>
+            <td>{{ product.title }}</td>
+            <td>${{ "%.2f"|format(product.price) }}</td>
+            <td>
+                <a href="{{ url_for('seller.edit_product', product_id=product._id) }}" class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.9rem;">Edit</a>
+                <form action="{{ url_for('seller.delete_product', product_id=product._id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                    <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.9rem;">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>You haven't added any products yet.</p>
+{% endif %}
+
+<h3 style="margin-top: 3rem;">Recent Orders for My Products</h3>
+{% if orders %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th colspan="2">Items (Manage Status)</th>
+            <th>My Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr>
+            <td>{{ order._id }}</td>
+            <td colspan="2">
+                <ul style="padding-left: 0; list-style: none; margin: 0;">
+                {% for item in order['items'] %}
+                    <li style="margin-bottom: 0.8rem; padding: 0.5rem; border: 1px solid var(--border); border-radius: 4px; display: flex; justify-content: space-between; align-items: flex-start; flex-direction: column; background-color: var(--surface);">
+                        <div style="width: 100%;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <span><strong>{{ item.qty }}x</strong> {{ item.title }} - ${{ "%.2f"|format(item.price * item.qty) }}</span>
+                                <form action="{{ url_for('seller.update_item_status', order_id=order._id, product_id=item.product_id) }}" method="POST" style="display: flex; gap: 0.5rem; align-items: center; margin: 0;">
+                                    <select name="status" style="padding: 0.3rem; border-radius: 4px; border: 1px solid var(--border); background-color: var(--bg); color: var(--text);">
+                                        <option value="Processing" {% if item.status == 'Processing' %}selected{% endif %}>Processing</option>
+                                        <option value="Shipped" {% if item.status == 'Shipped' %}selected{% endif %}>Shipped</option>
+                                        <option value="Out for Delivery" {% if item.status == 'Out for Delivery' %}selected{% endif %}>Out for Delivery</option>
+                                        <option value="Delivered" {% if item.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-success" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;">Update Status</button>
+                                </form>
+                            </div>
+                            
+                            <!-- Display Timeline History -->
+                            {% if item.status_history %}
+                                <div style="font-size: 0.8rem; color: #555; background: #fff; padding: 0.5rem; border-radius: 4px; border-left: 3px solid var(--primary);">
+                                    <strong>Timeline:</strong>
+                                    <span style="color: #777;">(Ordered: {{ order.created_at.strftime('%Y-%m-%d %H:%M') if order.created_at else 'N/A' }})</span> &rarr;
+                                    {% for hist in item.status_history %}
+                                        <span style="background: #f4f6f9; padding: 0.1rem 0.4rem; border-radius: 3px; border: 1px solid #ddd; margin-right: 0.3rem;">
+                                            {{ hist.status }} <small>({{ hist.timestamp.strftime('%H:%M %b %d') if hist.timestamp else '' }})</small>
+                                        </span>
+                                        {% if not loop.last %} &rarr; {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+                </ul>
+            </td>
+            <td><strong>${{ "%.2f"|format(order.subtotal) }}</strong></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No orders yet.</p>
+{% endif %}
+
+{% endblock %}

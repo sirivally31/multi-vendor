@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-container" style="max-width: 600px;">
+    <h2>Checkout</h2>
+    <p>Total Amount: <strong>${{ "%.2f"|format(total) }}</strong></p>
+    <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--border);">
+    
+    {% if razorpay_order %}
+        <h3>Payment Options</h3>
+        <p style="margin-bottom: 1rem; color: #555; font-size: 0.9rem;">
+            Choose your preferred payment method below.
+        </p>
+        <div style="background-color: #fff3cd; color: #856404; padding: 10px; border-radius: 4px; margin-bottom: 1rem; font-size: 0.9rem; border: 1px solid #ffeeba;">
+            <strong>Test Mode Notice:</strong> If you select UPI, do <strong>not</strong> scan the QR code with a real UPI app (like GPay, PhonePe, etc.) as it will result in a <em>"temporary technical issue"</em> or <em>"invalid QR"</em>. Instead, use the <strong>Netbanking (SBI)</strong> option or enter <strong>success@razorpay</strong> as the UPI ID to simulate a successful payment.
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <form action="{{ url_for('buyer.checkout_verify') }}" method="POST">
+                <script
+                    src="https://checkout.razorpay.com/v1/checkout.js"
+                    data-key="{{ key_id }}"
+                    data-amount="{{ razorpay_order.amount }}"
+                    data-currency="INR"
+                    data-order_id="{{ razorpay_order.id }}"
+                    data-buttontext="Pay securely with Razorpay"
+                    data-name="B2World E-Commerce"
+                    data-description="Order Payment"
+                    data-theme.color="#3498db">
+                </script>
+                <input type="hidden" custom="Hidden element for form submission">
+            </form>
+            
+            <div style="text-align: center; color: #777;">&mdash; OR &mdash;</div>
+            
+            <form action="{{ url_for('buyer.checkout_cod') }}" method="POST">
+                <button type="submit" class="btn" style="width: 100%; font-size: 1.1rem; background-color: #f39c12; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
+                    Cash on Delivery (COD)
+                </button>
+            </form>
+        </div>
+        
+        <style>
+            .razorpay-payment-button {
+                background-color: #2ecc71;
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 4px;
+                font-size: 1.1rem;
+                width: 100%;
+                cursor: pointer;
+            }
+            .razorpay-payment-button:hover {
+                background-color: #27ae60;
+            }
+            .btn:hover {
+                opacity: 0.9;
+            }
+        </style>
+    {% else %}
+        <form action="{{ url_for('buyer.checkout_cod') }}" method="POST">
+            <h3>Cash on Delivery</h3>
+            <p style="margin-bottom: 1rem; color: #555; font-size: 0.9rem;">
+                Online payments are currently unavailable. You can proceed with Cash on Delivery.
+            </p>
+            <button type="submit" class="btn" style="width: 100%; font-size: 1.1rem; background-color: #f39c12; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
+                Place Order (COD)
+            </button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

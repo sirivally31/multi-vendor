@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; gap: 2rem; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+    <div style="flex: 1;">
+        <img src="{{ product.image_url }}" alt="{{ product.title }}" style="width: 100%; border-radius: 8px;">
+    </div>
+    <div style="flex: 1;">
+        <h1>{{ product.title }}</h1>
+        <h2 class="product-price" style="font-size: 2rem; margin: 1rem 0;">${{ "%.2f"|format(product.price) }}</h2>
+        <p style="margin-bottom: 2rem; color: #555; line-height: 1.6;">{{ product.description }}</p>
+        
+        <form action="{{ url_for('buyer.cart') }}" method="POST">
+            <input type="hidden" name="product_id" value="{{ product._id }}">
+            <input type="hidden" name="action" value="add">
+            <div style="margin-bottom: 1rem;">
+                <label for="qty">Quantity:</label>
+                <input type="number" name="qty" id="qty" value="1" min="1" style="width: 60px; padding: 0.5rem; border: 1px solid var(--border); border-radius: 4px;">
+            </div>
+            <button type="submit" class="btn btn-success" style="width: 100%; font-size: 1.1rem; padding: 1rem;">Add to Cart</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
